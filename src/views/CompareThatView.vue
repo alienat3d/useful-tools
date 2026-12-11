@@ -27,7 +27,10 @@ const sortedTableData = computed(() => {
   return [...tableData.value].sort((a, b) => a.pricePer - b.pricePer)
 })
 
-const dividePriceByQuantity = () => Math.round(price.value / volume.value)
+const dividePriceByQuantity = () => {
+  let num = price.value / volume.value
+  return (num = Math.round((num + Number.EPSILON) * 100) / 100)
+}
 
 const addRow = () => {
   pricePer = dividePriceByQuantity()
@@ -41,7 +44,7 @@ const addRow = () => {
     pricePer,
   })
 
-  price.value = null
+  price.value = 0
 }
 
 const deleteRow = (id: number) => {
@@ -92,10 +95,15 @@ const deleteRow = (id: number) => {
       <label class="floating-label">
         <span class="label">Choose Marketplace</span>
         <select v-model="shop" class="select w-[150px]">
-          <option value="Yandex Market">Yandex Market</option>
-          <option value="Ozon">Ozon</option>
-          <option value="Wildberries">Wildberries</option>
-          <option value="AliExpress">AliExpress</option>
+          <option value="Яндекс Маркет">Яндекс Маркет</option>
+          <option value="Яндекс Лавка">Яндекс Лавка</option>
+          <option value="Пятёрочка">Пятёрочка</option>
+          <option value="Магнит">Магнит</option>
+          <option value="Лента">Лента</option>
+          <option value="Глобус">Глобус</option>
+          <option value="Озон">Озон</option>
+          <option value="АлиЭкспресс">АлиЭкспресс</option>
+          <option value="Вайлдберрис">Вайлдберрис</option>
         </select>
       </label>
       <button
