@@ -23,6 +23,18 @@ const router = createRouter({
       meta: { title: 'Dates Reminder' },
       component: () => import('../views/DatesReminderView.vue'),
     },
+    {
+      path: '/calc-utility-services-costs',
+      name: 'calc-utility-services-costs',
+      meta: { title: 'Calc Utility Services Costs' },
+      component: () => import('../views/CalcUtilityServicesCostsView.vue'),
+    },
+    {
+      path: '/create-links-in-order',
+      name: 'create-links-in-order',
+      meta: { title: 'Create Links In Order' },
+      component: () => import('../views/CreateLinksInOrderView.vue'),
+    },
   ],
 })
 
