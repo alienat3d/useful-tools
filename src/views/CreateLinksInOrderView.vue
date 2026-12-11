@@ -1,21 +1,33 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 const link = ref<string>('')
 const linksNum = ref<number>(15)
-const outputLinks = ref<string>(``)
+const outputLinks = ref<string>('')
 const copied = ref<boolean>(false)
 
-function replaceTrailingDigits(input: string, replacement: string): string {
-  return input.replace(/\d+(?=\.jpg$)/i, String(replacement))
-}
+// Matches trailing digits right before the file extension (e.g., 1.jpg, 01.jpg, 001.png)
+const FILE_DIGITS_REGEX = /(\d+)(?=\.[a-z0-9]+(?:[?#].*)?$)/i
+
+const canGenerate = computed(() => {
+  return linksNum.value > 0 && FILE_DIGITS_REGEX.test(link.value)
+})
 
 function generateLinks() {
-  for (let i = 0; i <= linksNum.value; i++) {
-    const num = i < 10 ? `0${i}` : String(i)
+  const match = link.value.match(FILE_DIGITS_REGEX)
+  if (!match) return
 
-    outputLinks.value += replaceTrailingDigits(link.value, num) + ' '
+  const rawDigits = match[0]
+  const padLength = rawDigits.length
+  const startNum = Number(rawDigits)
+
+  const results: string[] = []
+  for (let i = 0; i < linksNum.value; i++) {
+    const nextDigits = String(startNum + i).padStart(padLength, '0')
+    results.push(link.value.replace(FILE_DIGITS_REGEX, nextDigits))
   }
+
+  outputLinks.value = results.join(' ')
 }
 
 function clearLinks() {
@@ -51,35 +63,34 @@ async function copyToClipboard() {
       />
     </label>
     <label for="linksNum" class="!mb-6 block">
-      How many links needs to be created in order
+      How many links need to be created in order
       <input
         v-model.number="linksNum"
         id="linksNum"
         class="block w-full rounded-xl text-center dark:bg-cyan-50 dark:text-black"
         type="number"
-        value="{linksNum.value}"
-        min="0"
+        min="1"
       />
     </label>
     <label for="output" class="!mb-4 block">
       <textarea
         v-model="outputLinks"
         id="output"
-        class="dark:border-accent w-full rounded-xl border h-96 px-4 py-3"
+        class="dark:border-accent h-96 w-full rounded-xl border px-4 py-3"
       ></textarea>
     </label>
     <button
       v-if="outputLinks === ''"
       @click="generateLinks"
       class="dark:bg-accent cursor-pointer rounded-xl border px-3 py-2 text-xl text-black disabled:cursor-not-allowed disabled:opacity-75"
-      :disabled="linksNum <= 0 || link.trim() === ''"
+      :disabled="!canGenerate"
     >
       Generate Links
     </button>
-    <div v-if="outputLinks !== ''" class="flex items-center justify-center gap-x-7">
+    <div v-else class="flex items-center justify-center gap-x-7">
       <button
         @click="copyToClipboard"
-        class="dark:bg-accent cursor-pointer rounded-xl border px-3 py-2 text-xl text-black disabled:cursor-not-allowed disabled:opacity-75"
+        class="dark:bg-accent cursor-pointer rounded-xl border px-3 py-2 text-xl text-black"
       >
         {{ copied ? 'Copied!' : 'Copy' }}
       </button>
